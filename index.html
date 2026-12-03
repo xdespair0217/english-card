@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>AI 科學記憶宮殿 — 多語閱讀與聯想字卡</title>
     <style>
         :root {
@@ -29,11 +29,13 @@
             color: var(--text-main);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
             overflow: hidden;
             padding: 10px 14px 14px 14px;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* 滾動條暗黑風格 */
@@ -1648,6 +1650,432 @@
             to { opacity: 1; transform: translateX(0); }
         }
 
+        /* ============================================================
+           手機端與平板響應式體驗最佳化（桌面端 > 920px 維持完全不變）
+           ============================================================ */
+        .mobile-only { display: none !important; }
+
+        .mobile-bottom-nav {
+            display: none;
+        }
+
+        @media (hover: none), (max-width: 768px) {
+            /* 觸控螢幕無 hover，讓圖片操作按鈕常駐柔和顯示 */
+            .image-overlay-actions {
+                opacity: 0.94;
+            }
+            .card-image-zone:not(.empty-img) .image-zoom-badge {
+                opacity: 0.85;
+            }
+        }
+
+        @media (max-width: 920px) {
+            body {
+                padding: 8px 10px calc(66px + env(safe-area-inset-bottom)) 10px;
+            }
+            .workspace.mode-split {
+                grid-template-columns: 1fr;
+            }
+            .workspace.mode-split .flashcard-panel {
+                display: none;
+            }
+            .desktop-only { display: none !important; }
+            .view-tabs { display: none !important; }
+
+            /* 手機端原生風格底部導覽列 */
+            .mobile-bottom-nav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 400;
+                background: rgba(20, 20, 20, 0.96);
+                backdrop-filter: blur(10px);
+                border-top: 1px solid #2e2e2e;
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .mobile-nav-item {
+                background: transparent;
+                border: 1px solid transparent;
+                color: var(--text-sub);
+                border-radius: 10px;
+                padding: 5px 4px;
+                min-height: 46px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                font-size: 0.7rem;
+                font-weight: 600;
+                cursor: pointer;
+                position: relative;
+                transition: all 0.18s ease;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .mobile-nav-item .nav-icon {
+                font-size: 1.12rem;
+                line-height: 1;
+            }
+            .mobile-nav-item.active {
+                background: rgba(64, 196, 255, 0.14);
+                border-color: rgba(64, 196, 255, 0.4);
+                color: var(--accent-good);
+            }
+            .mobile-nav-badge {
+                position: absolute;
+                top: 3px;
+                right: calc(50% - 22px);
+                background: var(--accent-amber);
+                color: #121212;
+                font-size: 0.62rem;
+                font-weight: 800;
+                min-width: 17px;
+                height: 17px;
+                padding: 0 4px;
+                border-radius: 9px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .mobile-nav-badge.zero { display: none; }
+
+            #toast-container {
+                bottom: calc(70px + env(safe-area-inset-bottom));
+                left: 12px;
+                right: 12px;
+                align-items: center;
+            }
+            .toast {
+                max-width: 100%;
+                width: fit-content;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-only { display: inline-flex !important; }
+
+            /* 精簡頂部列：把次要管理按鈕收進「⚙️ 工具」抽屜，把空間留給閱讀與字卡 */
+            .top-bar {
+                padding: 7px 10px;
+                margin-bottom: 6px;
+                gap: 6px;
+            }
+            .brand-group {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: nowrap;
+                gap: 6px;
+            }
+            .brand-title {
+                font-size: 0.88rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .lang-filter-select {
+                padding: 5px 7px;
+                font-size: 0.78rem;
+                max-width: 118px;
+            }
+            .mobile-header-quick {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+
+            /* 折疊工具抽屜 */
+            .mobile-collapsible {
+                display: none !important;
+            }
+            body.mobile-tools-open .top-bar .mobile-collapsible {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                width: 100%;
+                padding-top: 8px;
+                margin-top: 2px;
+                border-top: 1px solid #2a2a2a;
+            }
+            body.mobile-tools-open header .mobile-collapsible {
+                display: flex !important;
+                flex-wrap: wrap;
+                width: 100%;
+                gap: 6px;
+                padding-top: 6px;
+            }
+            body.mobile-tools-open .top-bar .mobile-collapsible .action-btn,
+            body.mobile-tools-open .top-bar .mobile-collapsible .storage-badge {
+                justify-content: center;
+                text-align: center;
+                padding: 7px 8px;
+                font-size: 0.76rem;
+            }
+            body.mobile-tools-open #btn-mobile-tools {
+                border-color: var(--accent-good);
+                color: var(--accent-good);
+                background: rgba(64, 196, 255, 0.14);
+            }
+
+            /* 精簡進度列 */
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 0 2px 6px 2px;
+                margin-bottom: 6px;
+                gap: 4px;
+            }
+            .progress-wrap {
+                width: 100%;
+                gap: 8px;
+            }
+            .progress-container {
+                max-width: none;
+            }
+            .counter {
+                font-size: 0.72rem;
+            }
+
+            /* 閱讀區手機排版 */
+            .reading-panel {
+                border-radius: 14px;
+            }
+            .reading-toolbar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .reading-toolbar-label {
+                display: none;
+            }
+            .reading-toolbar .course-select {
+                flex: 1 1 100%;
+                font-size: 0.88rem;
+                padding: 7px 10px;
+            }
+            .reading-toolbar .card-speaker-btn,
+            .reading-toolbar .action-btn {
+                padding: 6px 10px;
+                font-size: 0.76rem;
+            }
+            .reading-subbar {
+                padding: 6px 12px;
+                font-size: 0.72rem;
+            }
+            .reading-subbar-tip {
+                display: none;
+            }
+            .article-body-wrap {
+                padding: 14px 16px;
+            }
+            .article-title {
+                font-size: 1.18rem;
+                margin-bottom: 10px;
+            }
+            .article-content {
+                font-size: 1.04rem;
+                line-height: 1.88;
+            }
+            .article-cards-strip {
+                padding: 7px 10px;
+            }
+
+            /* 字卡區手機排版 */
+            .controls.visible {
+                height: 54px;
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+            .btn {
+                font-size: 0.78rem;
+                padding: 4px 2px;
+                border-radius: 10px;
+            }
+            .srs-interval-tag {
+                font-size: 0.65rem;
+                padding: 1px 4px;
+            }
+            .srs-btn-label small {
+                display: none;
+            }
+            .card-nav-bar {
+                margin-bottom: 5px;
+            }
+            .nav-mini-btn {
+                padding: 6px 12px;
+                font-size: 0.76rem;
+            }
+            .card-face {
+                border-radius: 14px;
+            }
+            .card-front {
+                padding: 24px 18px;
+            }
+            .card-front .word {
+                font-size: 2.1rem;
+            }
+            .card-front .phonetic {
+                font-size: 0.96rem;
+            }
+            .front-speaker-box .card-speaker-btn {
+                padding: 9px 18px;
+                font-size: 0.88rem;
+            }
+            .card-status-badge {
+                top: 12px;
+                left: 12px;
+                font-size: 0.68rem;
+                max-width: 55%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .card-level-badge {
+                top: 12px;
+                right: 12px;
+                font-size: 0.7rem;
+            }
+
+            /* 字卡背面縮圖與文字區 */
+            .card-image-zone {
+                height: 175px;
+                max-height: 180px;
+                min-height: 120px;
+                padding: 4px;
+            }
+            .card-image-zone img {
+                max-height: 168px;
+            }
+            .card-image-zone.empty-img {
+                height: 86px;
+                min-height: 80px;
+                padding: 0 88px 0 0;
+            }
+            .image-placeholder {
+                font-size: 0.72rem;
+                padding: 8px 10px;
+                margin: 8px;
+            }
+            .pixabay-switch-btn {
+                top: 6px;
+                right: 8px;
+                padding: 4px 8px;
+                font-size: 0.7rem;
+            }
+            .image-overlay-actions {
+                bottom: 6px;
+                right: 8px;
+                gap: 4px;
+            }
+            .img-mini-btn {
+                padding: 4px 7px;
+                font-size: 0.68rem;
+            }
+            .card-filename-bar {
+                padding: 5px 10px;
+                gap: 5px;
+            }
+            .filename-bar-label {
+                font-size: 0.68rem;
+            }
+            .card-back-content {
+                padding: 12px 14px 16px 14px;
+            }
+            .word-meta {
+                padding-right: 102px;
+            }
+            .word-title {
+                font-size: 1.38rem;
+            }
+            .back-top-actions {
+                top: 10px;
+                right: 12px;
+                gap: 4px;
+            }
+            .back-top-actions .card-speaker-btn,
+            .back-top-actions .icon-action-btn {
+                padding: 5px 8px;
+                font-size: 0.74rem;
+            }
+            .translation {
+                font-size: 1rem;
+                padding-right: 0;
+                margin-bottom: 8px;
+            }
+            .absurd-memory-box {
+                font-size: 0.86rem;
+                padding: 9px 11px;
+            }
+            .example-en {
+                font-size: 0.9rem;
+            }
+            .example-ch {
+                font-size: 0.8rem;
+            }
+
+            /* 彈窗與燈箱手機適配（防止 iOS 輸入框自動放大） */
+            .modal-overlay {
+                padding: 8px;
+            }
+            .modal-box {
+                max-height: 92dvh;
+                border-radius: 14px;
+            }
+            .modal-header {
+                padding: 13px 15px;
+            }
+            .modal-body {
+                padding: 14px 15px;
+            }
+            .modal-footer {
+                padding: 11px 15px;
+                flex-wrap: wrap;
+            }
+            .form-input, .form-textarea, .form-select, .filename-bar-input {
+                font-size: 16px;
+            }
+            .filename-bar-input {
+                font-size: 0.82rem;
+            }
+            .lightbox-overlay {
+                padding: 16px 12px;
+            }
+            .lightbox-stage {
+                max-width: 94vw;
+                max-height: 92dvh;
+            }
+            .lightbox-img {
+                max-width: 94vw;
+                max-height: 68dvh;
+            }
+            .lightbox-close-btn {
+                top: 12px;
+                right: 12px;
+                width: 44px;
+                height: 44px;
+            }
+            .lightbox-caption {
+                padding: 10px 12px;
+                max-height: 26dvh;
+            }
+            .lightbox-word {
+                font-size: 1.15rem;
+            }
+            .lightbox-absurd {
+                font-size: 0.86rem;
+            }
+            #selection-popover {
+                padding: 6px 8px;
+                gap: 8px;
+            }
+            .popover-btn {
+                padding: 7px 12px;
+                font-size: 0.82rem;
+            }
+        }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -1670,11 +2098,16 @@
                 <button class="view-tab-btn" data-mode="reading">📖 閱讀區</button>
                 <button class="view-tab-btn" data-mode="cards">🃏 字卡</button>
             </div>
+            <!-- 手機端專屬快速按鈕（桌面端隱藏） -->
+            <div class="mobile-header-quick mobile-only">
+                <button type="button" class="action-btn amber-btn" onclick="openManualModal()" title="使用說明書" style="padding:5px 8px;">📖</button>
+                <button type="button" class="action-btn" id="btn-mobile-tools" onclick="toggleMobileTools()" title="展開或收合匯入匯出與設定工具" style="padding:5px 9px;">⚙️ 工具</button>
+            </div>
         </div>
 
         <!-- 功能 (4)：右上角匯入 JSON（增量合併）、匯出備份 JSON 與 IndexedDB 儲存用量 -->
-        <div class="btn-group">
-            <button class="action-btn amber-btn" onclick="openDeckModal()">🗂️ 字卡庫 (<span id="deck-count-badge">0</span>)</button>
+        <div class="btn-group mobile-collapsible">
+            <button class="action-btn amber-btn" onclick="openDeckModal(); closeMobileTools();">🗂️ 字卡庫 (<span id="deck-count-badge">0</span>)</button>
             <button class="action-btn import-btn" id="btn-import-json" title="增量合併外部 JSON，不會覆蓋既有學習進度與圖片">📥 匯入 JSON（增量合併）</button>
             <button class="action-btn export-btn" id="btn-export-json" title="匯出完整文章、字卡、圖片與學習進度為 JSON 備份">📤 匯出備份 JSON</button>
             <span class="storage-badge" id="storage-usage-badge" title="透過 navigator.storage.estimate() 偵測瀏覽器 IndexedDB 儲存用量">💾 儲存用量 <strong id="storage-usage-text">--</strong></span>
@@ -1689,12 +2122,12 @@
             </div>
             <span class="counter" id="counter">已精通 0 / 0 • 待複習 0</span>
         </div>
-        <div class="btn-group">
-            <button class="action-btn" onclick="openCardModal()">＋ 新增字卡</button>
-            <button class="action-btn import-btn" onclick="openPasteJsonModal()" title="直接貼上 AI 產出的 JSON 文字進行增量合併，無需先存檔">📋 貼上 JSON</button>
-            <button class="action-btn amber-btn" onclick="openManualModal()" title="開啟系統使用說明書與 AI 一鍵建課指令">📖 使用說明書</button>
-            <button class="action-btn" onclick="configurePixabayKey()" title="設定或更換 Pixabay API Key">🔑 Pixabay Key</button>
-            <button class="action-btn" onclick="resetReviewQueue()" style="color: var(--text-sub);">↻ 重排複習</button>
+        <div class="btn-group mobile-collapsible">
+            <button class="action-btn" onclick="openCardModal(); closeMobileTools();">＋ 新增字卡</button>
+            <button class="action-btn import-btn" onclick="openPasteJsonModal(); closeMobileTools();" title="直接貼上 AI 產出的 JSON 文字進行增量合併，無需先存檔">📋 貼上 JSON</button>
+            <button class="action-btn amber-btn" onclick="openManualModal(); closeMobileTools();" title="開啟系統使用說明書與 AI 一鍵建課指令">📖 使用說明書</button>
+            <button class="action-btn" onclick="configurePixabayKey(); closeMobileTools();" title="設定或更換 Pixabay API Key">🔑 Pixabay Key</button>
+            <button class="action-btn" onclick="resetReviewQueue(); closeMobileTools();" style="color: var(--text-sub);">↻ 重排複習</button>
         </div>
     </header>
 
@@ -1704,7 +2137,7 @@
         <!-- 左欄：功能 (1) 閱讀區 -->
         <section class="reading-panel" id="reading-panel">
             <div class="reading-toolbar">
-                <span style="font-size:0.82rem; color:var(--text-sub); font-weight:700; white-space:nowrap;">📖 閱讀文章：</span>
+                <span class="reading-toolbar-label" style="font-size:0.82rem; color:var(--text-sub); font-weight:700; white-space:nowrap;">📖 閱讀文章：</span>
                 <select id="article-select" class="course-select"></select>
                 <span class="lang-pill" id="article-lang-badge">EN</span>
                 <button class="card-speaker-btn" id="btn-speak-article" title="使用該文章語系朗讀全文">🔊 朗讀全文</button>
@@ -1714,7 +2147,7 @@
             </div>
             <div class="reading-subbar">
                 <span class="highlight-stat" id="article-hl-stat">🟡 琥珀色螢光標記：0 個字卡</span>
-                <span>💡 反白生字可彈窗新增字卡 • 點擊螢光單字直接跳轉</span>
+                <span class="reading-subbar-tip">💡 反白生字可彈窗新增字卡 • 點擊螢光單字直接跳轉</span>
             </div>
             <div class="article-body-wrap" id="article-body-wrap">
                 <h1 class="article-title" id="article-title">載入中...</h1>
@@ -2222,6 +2655,27 @@
             <div class="lightbox-hint">點擊空白處、右上角 ✕ 或按 ESC 關閉</div>
         </div>
     </div>
+
+    <!-- 手機端底部導覽列（<= 920px 顯示，方便單手拇指切換） -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="手機快捷導覽">
+        <button type="button" class="mobile-nav-item" data-nav="reading" onclick="applyViewMode('reading'); closeMobileTools();">
+            <span class="nav-icon">📖</span>
+            <span>閱讀區</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-nav="cards" onclick="applyViewMode('cards'); closeMobileTools();">
+            <span class="nav-icon">🃏</span>
+            <span>字卡</span>
+            <span class="mobile-nav-badge zero" id="mobile-due-badge">0</span>
+        </button>
+        <button type="button" class="mobile-nav-item" onclick="closeMobileTools(); openDeckModal();">
+            <span class="nav-icon">🗂️</span>
+            <span>字卡庫</span>
+        </button>
+        <button type="button" class="mobile-nav-item" onclick="closeMobileTools(); openCardModal();">
+            <span class="nav-icon">✨</span>
+            <span>新增字卡</span>
+        </button>
+    </nav>
 
     <!-- Toast 提示容器 -->
     <div id="toast-container"></div>
@@ -2958,9 +3412,19 @@
             const rect = range.getBoundingClientRect();
             popover.style.display = 'flex';
             const popW = popover.offsetWidth || 220;
-            const popH = popover.offsetHeight || 40;
+            const popH = popover.offsetHeight || 44;
             const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left + rect.width / 2 - popW / 2));
-            const top = Math.max(10, rect.top - popH - 10);
+            let top;
+            if (window.innerWidth <= 768) {
+                // 手機端原生複製選單常出現在文字上方，故將氣泡優先放在選取文字下方，並避開底部導覽列
+                const maxBottomY = window.innerHeight - 74 - popH;
+                top = rect.bottom + 12;
+                if (top > maxBottomY) {
+                    top = Math.max(10, rect.top - popH - 14);
+                }
+            } else {
+                top = Math.max(10, rect.top - popH - 10);
+            }
             popover.style.left = `${left}px`;
             popover.style.top = `${top}px`;
         }
@@ -3438,6 +3902,12 @@
             document.getElementById('progress-bar').style.width = `${pct}%`;
             document.getElementById('counter').textContent = `今日待複習 ${dueCount} • 已排程 ${scheduledCount} / 總計 ${total}`;
             document.getElementById('deck-count-badge').textContent = db.cards.length;
+
+            const mobileDue = document.getElementById('mobile-due-badge');
+            if (mobileDue) {
+                mobileDue.textContent = dueCount > 99 ? '99+' : String(dueCount);
+                mobileDue.classList.toggle('zero', dueCount === 0);
+            }
         }
 
         // --- 多場景例句輪播邏輯 ---
@@ -4773,14 +5243,27 @@
         // ============================================================
         // 11. 視圖模式切換 & Toast 通知
         // ============================================================
+        function toggleMobileTools() {
+            document.body.classList.toggle('mobile-tools-open');
+        }
+
+        function closeMobileTools() {
+            document.body.classList.remove('mobile-tools-open');
+        }
+
         function applyViewMode(mode) {
-            prefs.viewMode = mode;
+            // 手機螢幕強制以單欄閱讀或字卡模式呈現
+            const effectiveMode = (window.innerWidth <= 920 && mode === 'split') ? 'reading' : mode;
+            prefs.viewMode = effectiveMode;
             savePrefs();
             const ws = document.getElementById('workspace');
             ws.classList.remove('mode-split', 'mode-reading', 'mode-cards');
-            ws.classList.add(`mode-${mode}`);
+            ws.classList.add(`mode-${effectiveMode}`);
             document.querySelectorAll('#view-tabs .view-tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.mode === mode);
+                btn.classList.toggle('active', btn.dataset.mode === effectiveMode);
+            });
+            document.querySelectorAll('#mobile-bottom-nav .mobile-nav-item[data-nav]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === effectiveMode);
             });
         }
 
@@ -4823,10 +5306,22 @@
             });
             document.getElementById('btn-speak-article').addEventListener('click', toggleSpeakArticle);
 
-            // 閱讀區反白選取 & 點擊螢光單字
+            // 閱讀區反白選取 & 點擊螢光單字（手機端同步支援長按拖拉選取手柄）
             const articleContent = document.getElementById('article-content');
             articleContent.addEventListener('mouseup', (e) => setTimeout(() => handleArticleSelection(e), 10));
-            articleContent.addEventListener('touchend', (e) => setTimeout(() => handleArticleSelection(e), 60));
+            articleContent.addEventListener('touchend', (e) => setTimeout(() => handleArticleSelection(e), 80));
+
+            let mobileSelectionTimer = null;
+            document.addEventListener('selectionchange', () => {
+                if (window.innerWidth > 920) return;
+                clearTimeout(mobileSelectionTimer);
+                mobileSelectionTimer = setTimeout(() => {
+                    const sel = window.getSelection();
+                    if (sel && !sel.isCollapsed && articleContent.contains(sel.anchorNode)) {
+                        handleArticleSelection(null);
+                    }
+                }, 220);
+            });
 
             document.addEventListener('mousedown', (e) => {
                 const pop = document.getElementById('selection-popover');
@@ -4834,6 +5329,38 @@
                     hideSelectionPopover();
                 }
             });
+
+            // 手機觸控左右滑動手勢：正面滑動換字卡、例句區滑動換場景
+            function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
+                if (!el) return;
+                let startX = 0, startY = 0, tracking = false;
+                el.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                    tracking = true;
+                }, { passive: true });
+                el.addEventListener('touchend', (e) => {
+                    if (!tracking || !e.changedTouches.length) return;
+                    tracking = false;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                        if (dx < 0) onSwipeLeft();
+                        else onSwipeRight();
+                    }
+                }, { passive: true });
+            }
+            attachHorizontalSwipe(
+                document.getElementById('example-block'),
+                () => stepSentence(1),
+                () => stepSentence(-1)
+            );
+            attachHorizontalSwipe(
+                document.querySelector('.card-front'),
+                () => { if (!isFlipped) stepCard(1); },
+                () => { if (!isFlipped) stepCard(-1); }
+            );
 
             // 浮動氣泡按鈕
             document.getElementById('popover-add-btn').addEventListener('click', () => {
